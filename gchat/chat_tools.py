@@ -24,9 +24,9 @@ from core.utils import UserInputError, handle_http_errors
 
 logger = logging.getLogger(__name__)
 
-# spaces.setup accepts a limited number of memberships besides the caller.
+# spaces.setup accepts up to 49 memberships besides the caller.
 # Anyone beyond this many is added afterwards with members.create.
-SETUP_MEMBERSHIP_LIMIT = 20
+SETUP_MEMBERSHIP_LIMIT = 49
 
 DISPLAY_NAME_MAX_LENGTH = 128
 DESCRIPTION_MAX_LENGTH = 150

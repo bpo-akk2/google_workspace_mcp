@@ -77,7 +77,7 @@ Start it with `WORKSPACE_MCP_TOOLSET=supplement` to expose exactly these 30 tool
 
 | Tool | Why it stays (official connector gap) |
 |---|---|
-| `create_chat_space` | The official Google Chat MCP server cannot create spaces. Creates a named space and adds people in one call (`spaces.setup`); members beyond the first 20 are added with `members.create`. |
+| `create_chat_space` | The official Google Chat MCP server cannot create spaces. Creates a named space and adds people in one call (`spaces.setup`); members beyond the first 49 are added with `members.create`. |
 | `add_chat_space_members` | The official server only lists memberships. |
 | `update_chat_space` | Rename a space or change its description or guidelines. |
 

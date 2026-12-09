@@ -88,7 +88,7 @@ async def test_create_chat_space_sends_setup_and_overflow_members():
             "spaceUri": "https://chat.google.com/room/NEW1",
         }
     )
-    emails = [f"user{i}@k2.pl" for i in range(23)]
+    emails = [f"user{i}@k2.pl" for i in range(52)]
     create = _unwrap(chat_tools.create_chat_space)
     out = await create(
         service=service,
@@ -116,7 +116,7 @@ async def test_create_chat_space_sends_setup_and_overflow_members():
     assert [c.kwargs["parent"] for c in create_calls] == ["spaces/NEW1"] * 3
     assert "spaces/NEW1" in out
     assert "https://chat.google.com/room/NEW1" in out
-    assert "Members added (23)" in out
+    assert "Members added (52)" in out
 
 
 @pytest.mark.asyncio
