@@ -34,6 +34,8 @@ from auth.scopes import (
     SLIDES_READONLY_SCOPE,
     TASKS_SCOPE,
     TASKS_READONLY_SCOPE,
+    CHAT_SPACES_SCOPE,
+    CHAT_MEMBERSHIPS_SCOPE,
 )
 
 logger = logging.getLogger(__name__)
@@ -69,6 +71,11 @@ SERVICE_PERMISSION_LEVELS: Dict[str, List[Tuple[str, List[str]]]] = {
         ("readonly", [TASKS_READONLY_SCOPE]),
         ("manage", [TASKS_SCOPE]),
         ("full", []),
+    ],
+    # Every chat tool writes, so readonly grants no chat scope.
+    "chat": [
+        ("readonly", []),
+        ("full", [CHAT_SPACES_SCOPE, CHAT_MEMBERSHIPS_SCOPE]),
     ],
 }
 

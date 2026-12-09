@@ -39,6 +39,9 @@ from auth.scopes import (
     SLIDES_READONLY_SCOPE,
     TASKS_SCOPE,
     TASKS_READONLY_SCOPE,
+    CHAT_SPACES_SCOPE,
+    CHAT_SPACES_CREATE_SCOPE,
+    CHAT_MEMBERSHIPS_SCOPE,
     has_required_scopes,
 )
 
@@ -392,6 +395,7 @@ SERVICE_CONFIGS = {
     "sheets": {"service": "sheets", "version": "v4"},
     "slides": {"service": "slides", "version": "v1"},
     "tasks": {"service": "tasks", "version": "v1"},
+    "chat": {"service": "chat", "version": "v1"},
 }
 
 
@@ -420,6 +424,10 @@ SCOPE_GROUPS = {
     # Tasks scopes
     "tasks": TASKS_SCOPE,
     "tasks_read": TASKS_READONLY_SCOPE,
+    # Chat scopes
+    "chat_spaces": CHAT_SPACES_SCOPE,
+    "chat_spaces_create": CHAT_SPACES_CREATE_SCOPE,
+    "chat_memberships": CHAT_MEMBERSHIPS_SCOPE,
 }
 
 

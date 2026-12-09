@@ -46,6 +46,11 @@ SLIDES_READONLY_SCOPE = "https://www.googleapis.com/auth/presentations.readonly"
 TASKS_SCOPE = "https://www.googleapis.com/auth/tasks"
 TASKS_READONLY_SCOPE = "https://www.googleapis.com/auth/tasks.readonly"
 
+# Google Chat API scopes (space management only)
+CHAT_SPACES_SCOPE = "https://www.googleapis.com/auth/chat.spaces"
+CHAT_SPACES_CREATE_SCOPE = "https://www.googleapis.com/auth/chat.spaces.create"
+CHAT_MEMBERSHIPS_SCOPE = "https://www.googleapis.com/auth/chat.memberships"
+
 # Google scope hierarchy: broader scopes that implicitly cover narrower ones.
 # See https://developers.google.com/gmail/api/auth/scopes,
 # https://developers.google.com/drive/api/guides/api-specific-auth, etc.
@@ -61,6 +66,7 @@ SCOPE_HIERARCHY = {
     SHEETS_WRITE_SCOPE: {SHEETS_READONLY_SCOPE},
     SLIDES_SCOPE: {SLIDES_READONLY_SCOPE},
     TASKS_SCOPE: {TASKS_READONLY_SCOPE},
+    CHAT_SPACES_SCOPE: {CHAT_SPACES_CREATE_SCOPE},
 }
 
 
@@ -114,6 +120,9 @@ SLIDES_SCOPES = [SLIDES_SCOPE, SLIDES_READONLY_SCOPE]
 
 TASKS_SCOPES = [TASKS_SCOPE, TASKS_READONLY_SCOPE]
 
+# chat.spaces covers chat.spaces.create, so only the broader scope is requested
+CHAT_SCOPES = [CHAT_SPACES_SCOPE, CHAT_MEMBERSHIPS_SCOPE]
+
 # Tool-to-scopes mapping
 TOOL_SCOPES_MAP = {
     "gmail": GMAIL_SCOPES,
@@ -122,6 +131,7 @@ TOOL_SCOPES_MAP = {
     "sheets": SHEETS_SCOPES,
     "slides": SLIDES_SCOPES,
     "tasks": TASKS_SCOPES,
+    "chat": CHAT_SCOPES,
 }
 
 # Tool-to-read-only-scopes mapping
@@ -132,6 +142,8 @@ TOOL_READONLY_SCOPES_MAP = {
     "sheets": [SHEETS_READONLY_SCOPE, DRIVE_READONLY_SCOPE],
     "slides": [SLIDES_READONLY_SCOPE],
     "tasks": [TASKS_READONLY_SCOPE],
+    # All chat tools write, so read-only mode requests no chat scope
+    "chat": [],
 }
 
 

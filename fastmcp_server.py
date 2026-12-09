@@ -148,6 +148,7 @@ all_services = [
     "sheets",
     "slides",
     "tasks",
+    "chat",
 ]
 enabled_tool_names = None  # Don't filter individual tools - enable all
 
@@ -168,6 +169,7 @@ _tool_modules = {
     "sheets": "gsheets.sheets_tools",
     "slides": "gslides.slides_tools",
     "tasks": "gtasks.tasks_tools",
+    "chat": "gchat.chat_tools",
 }
 for _service in all_services:
     importlib.import_module(_tool_modules[_service])
