@@ -31,7 +31,7 @@
 
 This fork is meant to run **next to** the official Anthropic Google connectors (Google Drive, Gmail, Google Docs, Sheets, Slides, Calendar). Use the official connectors by default. Use this server only for what they cannot do, plus Google Tasks, which has no official connector.
 
-Start it with `WORKSPACE_MCP_TOOLSET=supplement` to expose exactly these 30 tools (see [Toolsets](#toolsets-workspace_mcp_toolset)). Every other tool stays in the code base but is hidden and rejected when called.
+Start it with `WORKSPACE_MCP_TOOLSET=supplement` to expose exactly the 27 Gmail, Drive, Docs and Tasks tools below (see [Toolsets](#toolsets-workspace_mcp_toolset)). Every other tool stays in the code base but is hidden and rejected when called.
 
 ### Gmail
 
@@ -73,7 +73,9 @@ Start it with `WORKSPACE_MCP_TOOLSET=supplement` to expose exactly these 30 tool
 
 `list_task_lists`, `get_task_list`, `manage_task_list`, `list_tasks`, `get_task`, `manage_task`. There is no official Google Tasks connector.
 
-### Chat (space management)
+### Chat (space management, separate `chat` toolset)
+
+Not part of `supplement`: run a separate instance with `WORKSPACE_MCP_TOOLSET=chat`, so the Chat scopes do not force every `supplement` user to reconnect.
 
 | Tool | Why it stays (official connector gap) |
 |---|---|
@@ -91,8 +93,8 @@ Use the custom Google Workspace MCP only when you:
 - change or revoke Drive permissions, set an expiration, link sharing or transfer ownership,
 - send email from an alias or with a Drive attachment, read attachment content, act on many emails at once, or manage filters,
 - export a Doc to PDF on Drive or insert an image from a private Drive file,
-- work with Google Tasks,
-- create a Google Chat space, add people to one, or rename it.
+- work with Google Tasks.
+Use the custom Google Chat MCP (toolset `chat`) only to create a Google Chat space, add people to one, or rename it.
 After every permission change, verify the result with get_drive_file_permissions.
 ```
 
@@ -101,7 +103,8 @@ After every permission change, verify the result with get_drive_file_permissions
 | Value | Effect |
 |---|---|
 | unset, `full` or `all` | Default. All registered tools, filtered only by `--tools`, `--tool-tier`, `--read-only` or `--permissions`. |
-| `supplement` | Only the 30 tools above. Services without a listed tool (Sheets, Slides) are not loaded, so their OAuth scopes are not requested. |
+| `supplement` | Only the 27 Gmail, Drive, Docs and Tasks tools above. Services without a listed tool (Sheets, Slides, Chat) are not loaded, so their OAuth scopes are not requested. |
+| `chat` | Only the 3 Chat space management tools. Requests only the Chat scopes. |
 
 Toolsets are explicit allowlists defined in [`core/toolsets.yaml`](core/toolsets.yaml). Unlike tool tiers they are not cumulative and can pick any tools across services. A toolset is applied on top of `--tools`, `--tool-tier` and `--permissions` (intersection). Tools outside the allowlist are removed from the server, so they are missing from `tools/list` and calls to them fail as unknown tools. With legacy OAuth 2.0 the `start_google_auth` helper also stays available; with OAuth 2.1 it is always removed. An unknown value stops the server with an error.
 

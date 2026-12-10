@@ -44,8 +44,13 @@ supplement:
     - list_tasks
     - get_task
     - manage_task
-  # Space management; reading and sending messages stays with the official
-  # Google Chat MCP server (chatmcp.googleapis.com).
+
+# chat: Google Chat space management only (create a space with members, add
+# members, rename / describe). Reading and sending messages stays with the
+# official Google Chat MCP server (chatmcp.googleapis.com). Kept out of
+# supplement so its Chat scopes do not force every supplement user to
+# reconnect; run it as a separate deployment.
+chat:
   chat:
     - create_chat_space
     - add_chat_space_members

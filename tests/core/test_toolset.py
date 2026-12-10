@@ -64,13 +64,9 @@ SUPPLEMENT_BY_SERVICE = {
         "get_task",
         "manage_task",
     },
-    "chat": {
-        "create_chat_space",
-        "add_chat_space_members",
-        "update_chat_space",
-    },
 }
 SUPPLEMENT = set().union(*SUPPLEMENT_BY_SERVICE.values())
+CHAT_TOOLSET = {"create_chat_space", "add_chat_space_members", "update_chat_space"}
 
 ALL_TOOL_MODULES = [
     "gmail.gmail_tools",
@@ -88,12 +84,19 @@ ALL_TOOL_MODULES = [
 # ---------------------------------------------------------------------------
 
 
-def test_supplement_toolset_is_exactly_the_30_tools():
+def test_supplement_toolset_is_exactly_the_27_tools():
     tools, services = resolve_toolset("supplement")
-    assert len(tools) == 30
+    assert len(tools) == 27
     assert set(tools) == SUPPLEMENT
-    assert services == ["gmail", "drive", "docs", "tasks", "chat"]
+    assert services == ["gmail", "drive", "docs", "tasks"]
     assert "insert_doc_elements" not in tools
+    assert not CHAT_TOOLSET & set(tools)
+
+
+def test_chat_toolset_is_only_space_management():
+    tools, services = resolve_toolset("chat")
+    assert set(tools) == CHAT_TOOLSET
+    assert services == ["chat"]
 
 
 @pytest.mark.parametrize(
@@ -129,7 +132,7 @@ def test_apply_toolset_narrows_services_and_keeps_auth_helper():
         ["gmail", "drive", "docs", "sheets", "slides", "tasks", "chat"],
         None,
     )
-    assert services == ["gmail", "drive", "docs", "tasks", "chat"]
+    assert services == ["gmail", "drive", "docs", "tasks"]
     assert allowed == SUPPLEMENT | ALWAYS_ALLOWED_TOOLS
 
 
@@ -166,7 +169,7 @@ def _full_registry_copy() -> FastMCP:
 
 
 @pytest.mark.asyncio
-async def test_supplement_exposes_exactly_30_tools_and_rejects_hidden(monkeypatch):
+async def test_supplement_exposes_exactly_27_tools_and_rejects_hidden(monkeypatch):
     srv = _full_registry_copy()
     registered = {t.name for t in await srv.list_tools()}
     # Every allowlisted tool must exist in the code base (catches typos/renames).
@@ -175,7 +178,7 @@ async def test_supplement_exposes_exactly_30_tools_and_rejects_hidden(monkeypatc
     assert {"manage_gmail_label", "create_doc", "read_sheet_values"} <= registered
 
     _, allowed = apply_toolset(
-        "supplement", ["gmail", "drive", "docs", "tasks", "chat"], None
+        "supplement", ["gmail", "drive", "docs", "tasks"], None
     )
     # Production runs with OAuth 2.1, which also removes start_google_auth.
     monkeypatch.setattr(tool_registry, "is_oauth21_enabled", lambda: True)
@@ -187,7 +190,7 @@ async def test_supplement_exposes_exactly_30_tools_and_rejects_hidden(monkeypatc
 
     listed = {t.name for t in await srv.list_tools()}
     assert listed == SUPPLEMENT
-    assert len(listed) == 30
+    assert len(listed) == 27
 
     async with Client(srv) as client:
         listed_via_protocol = {t.name for t in await client.list_tools()}
@@ -196,6 +199,20 @@ async def test_supplement_exposes_exactly_30_tools_and_rejects_hidden(monkeypatc
             await client.call_tool("manage_gmail_label", {"action": "create"})
         with pytest.raises(Exception, match="insert_doc_elements"):
             await client.call_tool("insert_doc_elements", {})
+
+
+@pytest.mark.asyncio
+async def test_chat_toolset_exposes_only_chat_tools(monkeypatch):
+    srv = _full_registry_copy()
+    _, allowed = apply_toolset("chat", ["gmail", "drive", "chat"], None)
+    monkeypatch.setattr(tool_registry, "is_oauth21_enabled", lambda: True)
+    set_enabled_tools(allowed)
+    try:
+        filter_server_tools(srv)
+    finally:
+        set_enabled_tools(None)
+    listed = {t.name for t in await srv.list_tools()}
+    assert listed == CHAT_TOOLSET
 
 
 @pytest.mark.asyncio
